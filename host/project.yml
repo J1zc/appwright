@@ -38,8 +38,8 @@ packages:
     path: EditRunKit
   # The agent, its tools and the project model.
   AgentKit:
-    url: https://github.com/blackpaw-studio/agentkit-swift.git
-    exactVersion: 0.4.1
+    url: https://github.com/J1zc/agentkit-swift.git
+    branch: main
   Runestone:
     url: https://github.com/simonbs/Runestone
     exactVersion: 0.5.2
