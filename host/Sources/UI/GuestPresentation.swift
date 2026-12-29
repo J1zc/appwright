@@ -217,11 +217,10 @@ struct GuestSceneCover: View {
                 AgentCheckBanner(check: check, onStop: launcher.back)
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             } else {
-                GuestCapsule(onBack: launcher.back, onStop: launcher.stop, onRebuild: launcher.requestRebuild,
-                             screenshot: .init(isOffered: launcher.canShootScreen, isCapturing: launcher.isCapturingShot,
-                                               error: launcher.shotError, lingers: launcher.shotErrorLingers,
-                                               take: { Task { await launcher.shootScreenForAgent() } },
-                                               dismissError: launcher.dismissShotError))
+                // 侧边胶囊改动：原顶部横胶囊（返回/停止/重启/截图）改为贴右侧边缘的竖胶囊，
+                // 只有返回箭头，点按退回 Appwright；停止/重启/截图按老大要求直接删掉。
+                GuestCapsule(onBack: launcher.back)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                     .transition(.opacity)
             }
         }
@@ -244,71 +243,22 @@ struct GuestCapsuleScreenshot {
     var dismissError: () -> Void
 }
 
+// 侧边胶囊改动：像 LiveContainer 那样贴屏幕右侧边缘的半透明竖长胶囊，
+// 里面只有白色返回箭头，点按退回 Appwright。原停止/重启/截图按钮已删。
 struct GuestCapsule: View {
     let onBack: () -> Void
-    let onStop: () -> Void
-    let onRebuild: () -> Void
-    let screenshot: GuestCapsuleScreenshot
 
     var body: some View {
-        // A capsule while it holds one row of buttons; rounded corners once the error line makes it taller.
-        if screenshot.error == nil {
-            content.framed(Capsule())
-        } else {
-            content.framed(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
-    }
-
-    private var content: some View {
-        VStack(spacing: 4) {
-            buttons
-            if let error = screenshot.error { errorLine(error) }
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .task(id: screenshot.error) {
-            guard screenshot.error != nil else { return }
-            try? await Task.sleep(for: screenshot.lingers)
-            screenshot.dismissError()
-        }
-    }
-
-    private var buttons: some View {
-        HStack(spacing: 4) {
-            Button("Back to editor", systemImage: "chevron.left", action: onBack)
-            Divider().frame(height: 18)
-            Button("Stop", systemImage: "stop.fill", role: .destructive, action: onStop)
-            Button("Rebuild", systemImage: "arrow.clockwise", action: onRebuild)
-            if screenshot.isOffered {
-                Button(GuestCapsuleScreenshot.label, systemImage: "camera", action: screenshot.take)  // l10n: String(localized:) above
-                    .disabled(screenshot.isCapturing)
-            }
-        }
-        .labelStyle(.iconOnly)
-        .buttonStyle(.borderless)
-    }
-
-    private func errorLine(_ text: String) -> some View {
-        Text(text)  // l10n: GuestLauncher.shotError
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)   // the bar sits over the app: don't let a line take the screen
-            .frame(maxWidth: 280)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 6)
-            .padding(.bottom, 2)
-            .accessibilityAddTraits(.updatesFrequently)
-    }
-}
-
-private extension View {
-    func framed<S: InsettableShape>(_ shape: S) -> some View {
-        background(.regularMaterial, in: shape)
-            .overlay(shape.strokeBorder(.separator))
-            .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
-            .padding(.top, 8)
-            .accessibilityElement(children: .contain)
+        Button("Back to editor", systemImage: "chevron.left", action: onBack)
+            .labelStyle(.iconOnly)
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 44, height: 110)
+            .background(.regularMaterial, in: Capsule())
+            .overlay(Capsule().strokeBorder(.separator))
+            .shadow(color: .black.opacity(0.25), radius: 8, x: -2)
+            .padding(.trailing, 6)
+            .buttonStyle(.borderless)
     }
 }
 
