@@ -244,7 +244,6 @@ struct GuestCapsuleScreenshot {
     var dismissError: () -> Void
 }
 
-// 侧边胶囊改动：像 LiveContainer 那样贴屏幕右侧边缘的半透明竖长胶囊，
 struct GuestCapsule: View {
     let onBack: () -> Void
     let onStop: () -> Void
