@@ -52,7 +52,8 @@ struct OpenBuiltAppIntent: AppIntent {
     @Dependency private var catalog: BuiltAppCatalog
     @Dependency private var runLinks: RunLinkRouter
 
-    static var parameterSummary: some ParameterSummary { Summary("Open \(\.$app)") }
+    // 快捷指令翻译：参数摘要改中文
+    static var parameterSummary: some ParameterSummary { Summary("打开 \(\.$app)") }
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -63,7 +64,8 @@ struct OpenBuiltAppIntent: AppIntent {
 
 struct AppwrightShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: OpenBuiltAppIntent(), phrases: ["Open \(\.$app) in \(.applicationName)"],
+        // 快捷指令翻译：Siri 短语改中文
+        AppShortcut(intent: OpenBuiltAppIntent(), phrases: ["在 \(.applicationName) 打开 \(\.$app)"],
                     shortTitle: "Open App", systemImageName: "square.grid.2x2")
     }
 }
