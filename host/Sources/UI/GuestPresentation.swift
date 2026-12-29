@@ -218,10 +218,10 @@ struct GuestSceneCover: View {
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             } else {
                 GuestCapsule(onBack: launcher.back, onStop: launcher.stop, onRebuild: launcher.requestRebuild,
-                               screenshot: .init(isOffered: launcher.canShootScreen, isCapturing: launcher.isCapturingShot,
-                                                 error: launcher.shotError, lingers: launcher.shotErrorLingers,
-                                                 take: { Task { await launcher.shootScreenForAgent() } },
-                                                 dismissError: launcher.dismissShotError))
+                             screenshot: .init(isOffered: launcher.canShootScreen, isCapturing: launcher.isCapturingShot,
+                                               error: launcher.shotError, lingers: launcher.shotErrorLingers,
+                                               take: { Task { await launcher.shootScreenForAgent() } },
+                                               dismissError: launcher.dismissShotError))
                     .transition(.opacity)
             }
         }
@@ -293,7 +293,7 @@ struct GuestCapsule: View {
             .font(.footnote)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)  // the bar sits over the app: don't let a line take the screen
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)   // the bar sits over the app: don't let a line take the screen
             .frame(maxWidth: 280)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 6)
